@@ -27,7 +27,7 @@ export const LessonScreen: React.FC = () => {
   const [pos, setPos] = useState(0);
   const [value, setValue] = useState<string | null>(null);
   const [status, setStatus] = useState<AnswerStatus>('idle');
-  const [feedback, setFeedback] = useState({ title: '', solution: '' });
+  const [feedback, setFeedback] = useState<{ title: string; solution: string; tip?: string }>({ title: '', solution: '' });
   const [correctCount, setCorrectCount] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [scores, setScores] = useState<Record<string, { correct: number; total: number }>>({});
@@ -46,9 +46,9 @@ export const LessonScreen: React.FC = () => {
 
   const check = useCallback(() => {
     if (!ex || value === null || status !== 'idle') return;
-    const { correct, solution } = checkAnswer(ex, value);
+    const { correct, solution, tip } = checkAnswer(ex, value);
     setStatus(correct ? 'correct' : 'wrong');
-    setFeedback({ title: correct ? pick(PRAISE) : 'Pas tout à fait…', solution });
+    setFeedback({ title: correct ? pick(PRAISE) : 'Pas tout à fait…', solution, tip });
     recordAnswer(ex.wordIds, correct);
 
     if (isPlacement && ex.cityId) {
@@ -243,6 +243,7 @@ export const LessonScreen: React.FC = () => {
                   Bonne réponse : <span className="font-black">{feedback.solution}</span>
                 </div>
               )}
+              {feedback.tip && <div className="mt-1 text-sm font-bold text-slate-700">💡 {feedback.tip}</div>}
             </div>
           </div>
           <Button full variant={status === 'correct' ? 'primary' : 'danger'} onClick={next}>

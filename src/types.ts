@@ -51,6 +51,11 @@ export interface City {
   boss: Boss;
 }
 
+/** Un piège pour francophones : faux ami ou erreur typique. */
+export type Trap =
+  | { kind: 'falsefriend'; id: string; en: string; real: string; trap: string; tip: string }
+  | { kind: 'mistake'; id: string; fr: string; right: string; wrong: string; tip: string };
+
 export interface PathNode {
   id: string;
   type: 'lesson' | 'boss';
@@ -101,6 +106,13 @@ export type DialogueExercise = ExerciseBase & {
   emoji: string;
 };
 
+export type TrapExercise = ExerciseBase & {
+  kind: 'trap';
+  trap: Trap;
+  options: string[];
+  answer: number;
+};
+
 export type Exercise =
   | ChooseExercise
   | ListenExercise
@@ -108,9 +120,10 @@ export type Exercise =
   | SpellExercise
   | FillExercise
   | OrderExercise
-  | DialogueExercise;
+  | DialogueExercise
+  | TrapExercise;
 
-export type SessionKind = 'lesson' | 'boss' | 'review' | 'placement';
+export type SessionKind = 'lesson' | 'boss' | 'review' | 'placement' | 'traps';
 
 export interface Session {
   kind: SessionKind;

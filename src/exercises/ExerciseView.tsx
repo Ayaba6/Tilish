@@ -6,6 +6,7 @@ import { MatchView } from './MatchView';
 import { BuildView } from './BuildView';
 import { FillView } from './FillView';
 import { DialogueView } from './DialogueView';
+import { TrapView } from './TrapView';
 
 export const ExerciseView: React.FC<ExerciseProps<Exercise>> = (props) => {
   const { ex } = props;
@@ -22,5 +23,7 @@ export const ExerciseView: React.FC<ExerciseProps<Exercise>> = (props) => {
       return <FillView {...props} ex={ex} />;
     case 'dialogue':
       return <DialogueView {...props} ex={ex} />;
+    case 'trap':
+      return <TrapView {...props} ex={ex} />;
   }
 };

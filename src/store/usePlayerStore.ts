@@ -4,8 +4,10 @@ import type { City, Session, Word, WordStats } from '../types';
 import { CITIES, PATH, ALL_WORDS } from '../data/journey';
 import { ADS, MAX_HEARTS, HEART_REFILL_MS, XP } from '../config';
 import { dayKey, daysAgoKey } from '../engine/dates';
-import { buildBoss, buildLesson, buildPlacement, buildReview, PLACEMENT_PER_CITY } from '../engine/exercises';
-import { isWeakWord, selectForReview } from '../engine/srs';
+import { buildBoss, buildLesson, buildPlacement, buildReview, buildTraps, PLACEMENT_PER_CITY } from '../engine/exercises';
+import { TRAPS_BY_CITY, trapStatId } from '../data/traps';
+import type { Trap } from '../types';
+import { getWordWeight, isWeakWord, selectForReview } from '../engine/srs';
 
 export interface Profile {
   name: string;
@@ -49,6 +51,8 @@ interface PlayerState {
   setTab: (tab: Tab) => void;
   startNode: (nodeId: string) => boolean;
   startReview: () => boolean;
+  /** Mode « Pièges des francophones » */
+  startTraps: () => boolean;
   startPlacement: () => void;
   endSession: () => void;
   syncHearts: () => void;
@@ -81,6 +85,10 @@ export const learnedWords = (completed: Record<string, boolean>): Word[] =>
 
 export const weakWords = (completed: Record<string, boolean>, stats: Record<string, WordStats>) =>
   learnedWords(completed).filter((w) => isWeakWord(stats[w.id]));
+
+/** Pièges débloqués : ceux des villes déjà commencées (au moins une leçon terminée). */
+export const unlockedTraps = (completed: Record<string, boolean>): Trap[] =>
+  CITIES.filter((c) => c.lessons.some((l) => completed[l.id])).flatMap((c) => TRAPS_BY_CITY[c.id] ?? []);
 
 export const nextHeartInMs = (s: Pick<PlayerState, 'hearts' | 'heartsUpdatedAt'>) =>
   s.hearts >= MAX_HEARTS ? 0 : Math.max(0, HEART_REFILL_MS - (Date.now() - s.heartsUpdatedAt));
@@ -170,6 +178,15 @@ export const usePlayerStore = create<PlayerState>()(
           return true;
         },
 
+        startTraps: () => {
+          const { completed, wordStats } = get();
+          const traps = unlockedTraps(completed);
+          if (traps.length < 4) return false;
+          const exercises = buildTraps(traps, (t) => getWordWeight(wordStats[trapStatId(t)]));
+          set({ session: { kind: 'traps', title: 'Pièges des francophones', exercises } });
+          return true;
+        },
+
         startPlacement: () =>
           set({ session: { kind: 'placement', title: 'Test de niveau', exercises: buildPlacement(CITIES) } }),
 
@@ -209,7 +226,7 @@ export const usePlayerStore = create<PlayerState>()(
         completeSession: (mistakes) => {
           const { session, completed, hearts } = get();
           const perfect = mistakes === 0 ? XP.perfectBonus : 0;
-          if (session?.kind === 'review') {
+          if (session?.kind === 'review' || session?.kind === 'traps') {
             const heartGained = hearts < MAX_HEARTS;
             if (heartGained) set({ hearts: hearts + 1 });
             return { ...reward(XP.review + perfect), heartGained };

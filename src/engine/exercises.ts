@@ -1,8 +1,9 @@
 import type {
   Boss, City, ChooseExercise, DialogueExercise, Exercise, FillExercise, Lesson, ListenExercise,
-  MatchExercise, OrderExercise, Sentence, SpellExercise, Word,
+  MatchExercise, OrderExercise, Sentence, SpellExercise, Trap, TrapExercise, Word,
 } from '../types';
 import { cityWords } from '../data/journey';
+import { ALL_TRAPS, TRAPS_BY_CITY, trapStatId } from '../data/traps';
 import { pick, sample, shuffle, uniqueBy } from './random';
 
 let seq = 0;
@@ -110,6 +111,24 @@ export function dialogue(boss: Boss, turnIndex: number, playerName: string): Dia
   };
 }
 
+/** Piège : faux ami (choisir le vrai sens) ou erreur typique (choisir la phrase correcte). */
+export function trap(t: Trap): TrapExercise {
+  let options: string[];
+  let correct: string;
+  if (t.kind === 'falsefriend') {
+    correct = t.real;
+    const others = ALL_TRAPS.flatMap((o) =>
+      // on évite un sens identique au piège (ex. « assist » / « attend » : « Assister à »)
+      o.kind === 'falsefriend' && o.id !== t.id && norm(o.real) !== norm(t.trap) ? [o.real] : [],
+    );
+    options = shuffle([t.real, t.trap, ...sample(others, 2)]);
+  } else {
+    correct = t.right;
+    options = shuffle([t.right, t.wrong]);
+  }
+  return { key: key('trap'), kind: 'trap', trap: t, options, answer: options.indexOf(correct), wordIds: [trapStatId(t)] };
+}
+
 // ───────────── Sessions ─────────────
 
 const wordsInSentence = (sentence: Sentence, words: Word[]) => {
@@ -140,6 +159,10 @@ export function buildLesson(lesson: Lesson, city: City): Exercise[] {
   if (s1) out.push(fill(s1, tokenPool, wordsInSentence(s1, words)));
   if (s2) out.push(order(s2, tokenPool, wordsInSentence(s2, words)));
   out.push(choose(pick(words), 'fr-en', pool));
+  // Un piège de francophone par leçon (chaque leçon de la ville en a un différent)
+  const traps = TRAPS_BY_CITY[city.id] ?? [];
+  const li = city.lessons.indexOf(lesson);
+  if (traps.length) out.push(trap(traps[(li * 2) % traps.length]), trap(traps[(li * 2 + 1) % traps.length]));
   if (s3) out.push(order(s3, tokenPool, wordsInSentence(s3, words)));
 
   return out;
@@ -162,6 +185,14 @@ export function buildReview(words: Word[], pool: Word[]): Exercise[] {
   return out;
 }
 
+/** Mode « Pièges » : les pièges des villes débloquées, les plus ratés d'abord. */
+export function buildTraps(traps: Trap[], weight: (t: Trap) => number, max = 8): Exercise[] {
+  const chosen = shuffle(traps)
+    .sort((a, b) => weight(b) - weight(a))
+    .slice(0, max);
+  return shuffle(chosen).map(trap);
+}
+
 /** Nombre de questions par ville dans le test de niveau (il faut tout réussir pour passer la ville). */
 export const PLACEMENT_PER_CITY = 3;
 
@@ -178,7 +209,10 @@ export function buildPlacement(cities: City[]): Exercise[] {
 
 // ───────────── Correction ─────────────
 
-export function checkAnswer(ex: Exercise, value: string | null): { correct: boolean; solution: string } {
+export function checkAnswer(
+  ex: Exercise,
+  value: string | null,
+): { correct: boolean; solution: string; tip?: string } {
   switch (ex.kind) {
     case 'choose':
       return { correct: value === ex.word.id, solution: ex.direction === 'en-fr' ? ex.word.fr : ex.word.en };
@@ -194,5 +228,7 @@ export function checkAnswer(ex: Exercise, value: string | null): { correct: bool
       return { correct: norm(value ?? '') === norm(ex.answer.join(' ')), solution: ex.sentence.en };
     case 'dialogue':
       return { correct: value === String(ex.answer), solution: ex.replies[ex.answer] };
+    case 'trap':
+      return { correct: value === String(ex.answer), solution: ex.options[ex.answer], tip: ex.trap.tip };
   }
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { usePlayerStore, learnedWords, weakWords, nextHeartInMs } from '../store/usePlayerStore';
+import { usePlayerStore, learnedWords, weakWords, nextHeartInMs, unlockedTraps } from '../store/usePlayerStore';
 import { Button, SpeakerButton } from '../components/ui';
 import { formatDuration } from '../engine/dates';
 import { MAX_HEARTS, XP } from '../config';
@@ -10,6 +10,8 @@ export const PracticeScreen: React.FC = () => {
   const learned = learnedWords(s.completed);
   const weak = weakWords(s.completed, s.wordStats);
   const canReview = learned.length >= 3;
+  const traps = unlockedTraps(s.completed);
+  const canTraps = traps.length >= 4;
 
   return (
     <div className="px-4 pt-6 pb-[calc(8rem+var(--sab))] flex flex-col gap-5">
@@ -27,6 +29,19 @@ export const PracticeScreen: React.FC = () => {
         </p>
         <Button full variant="secondary" disabled={!canReview} onClick={s.startReview}>
           Réviser · +{XP.review} XP {s.hearts < MAX_HEARTS ? '· +1 ❤️' : ''}
+        </Button>
+      </div>
+
+      <div className="rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 text-white p-5 border-b-4 border-orange-700">
+        <div className="text-5xl mb-2">⚠️</div>
+        <h2 className="text-xl font-black">Pièges des francophones</h2>
+        <p className="font-semibold opacity-90 mb-4">
+          {canTraps
+            ? `Faux amis et erreurs typiques : « actually » ne veut pas dire « actuellement » ! ${traps.length} pièges débloqués.`
+            : 'Termine ta première leçon pour débloquer les pièges.'}
+        </p>
+        <Button full variant="secondary" disabled={!canTraps} onClick={s.startTraps}>
+          S’entraîner · +{XP.review} XP {s.hearts < MAX_HEARTS ? '· +1 ❤️' : ''}
         </Button>
       </div>
 
