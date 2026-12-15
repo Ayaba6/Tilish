@@ -2,7 +2,7 @@
 
 **Apprends l'anglais en voyageant autour du monde.**
 
-Tu incarnes un voyageur qui apprend l'anglais au fil de son parcours : Londres 🇬🇧, New York 🇺🇸, Sydney 🇦🇺…
+Tu incarnes un voyageur qui apprend l'anglais au fil de son parcours : Londres 🇬🇧, New York 🇺🇸, Sydney 🇦🇺, Dublin 🇮🇪, Toronto 🇨🇦, San Francisco 🇺🇸 et Le Cap 🇿🇦 (du niveau A1 au B1).
 Chaque ville propose des leçons courtes (2–3 min), puis un **défi** : un dialogue avec un personnage pour obtenir le tampon de la ville sur ton passeport.
 
 ## Mécaniques de jeu

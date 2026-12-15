@@ -162,11 +162,14 @@ export function buildReview(words: Word[], pool: Word[]): Exercise[] {
   return out;
 }
 
-/** Test de niveau : 4 questions par ville, dans l'ordre du voyage. */
+/** Nombre de questions par ville dans le test de niveau (il faut tout réussir pour passer la ville). */
+export const PLACEMENT_PER_CITY = 3;
+
+/** Test de niveau : quelques questions par ville, dans l'ordre du voyage. */
 export function buildPlacement(cities: City[]): Exercise[] {
   return cities.flatMap((city) => {
     const pool = cityWords(city);
-    return sample(pool, 4).map((word, i) => ({
+    return sample(pool, PLACEMENT_PER_CITY).map((word, i) => ({
       ...(i % 2 === 0 ? choose(word, 'fr-en', pool) : listen(word, pool)),
       cityId: city.id,
     }));

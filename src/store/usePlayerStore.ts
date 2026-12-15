@@ -4,7 +4,7 @@ import type { City, Session, Word, WordStats } from '../types';
 import { CITIES, PATH, ALL_WORDS } from '../data/journey';
 import { ADS, MAX_HEARTS, HEART_REFILL_MS, XP } from '../config';
 import { dayKey, daysAgoKey } from '../engine/dates';
-import { buildBoss, buildLesson, buildPlacement, buildReview } from '../engine/exercises';
+import { buildBoss, buildLesson, buildPlacement, buildReview, PLACEMENT_PER_CITY } from '../engine/exercises';
 import { isWeakWord, selectForReview } from '../engine/srs';
 
 export interface Profile {
@@ -227,7 +227,7 @@ export const usePlayerStore = create<PlayerState>()(
           for (const city of CITIES) {
             const score = scores[city.id];
             placed = city;
-            if (!score || score.correct < 3) break;
+            if (!score || score.correct < PLACEMENT_PER_CITY) break;
             PATH.filter((n) => n.city.id === city.id).forEach((n) => (completed[n.id] = true));
             const next = CITIES[CITIES.indexOf(city) + 1];
             if (next) placed = next;

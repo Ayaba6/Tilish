@@ -52,8 +52,8 @@ export const OnboardingScreen: React.FC = () => {
                 ✈️
               </motion.span>
               <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 flex gap-1 text-2xl">
-                {CITIES.map((c) => (
-                  <span key={c.id}>{c.flag}</span>
+                {[...new Set(CITIES.map((c) => c.flag))].map((flag) => (
+                  <span key={flag}>{flag}</span>
                 ))}
               </div>
             </div>
