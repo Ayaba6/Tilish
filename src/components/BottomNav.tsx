@@ -4,6 +4,7 @@ import { usePlayerStore, type Tab } from '../store/usePlayerStore';
 const TABS: { id: Tab; label: string; emoji: string }[] = [
   { id: 'path', label: 'Voyage', emoji: '🗺️' },
   { id: 'practice', label: 'Révision', emoji: '🧠' },
+  { id: 'guide', label: 'Guide', emoji: '📖' },
   { id: 'passport', label: 'Passeport', emoji: '🛂' },
 ];
 
@@ -16,7 +17,7 @@ export const BottomNav: React.FC = () => {
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex flex-col items-center gap-0.5 px-5 py-1.5 rounded-2xl border-2 cursor-pointer transition
+            className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl border-2 cursor-pointer transition
               ${tab === t.id ? 'border-sky-300 bg-sky-50 text-sky-600' : 'border-transparent text-slate-400 hover:bg-slate-50'}`}
           >
             <span className="text-2xl">{t.emoji}</span>

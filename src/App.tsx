@@ -5,6 +5,7 @@ import { LessonScreen } from './screens/LessonScreen';
 import { PathScreen } from './screens/PathScreen';
 import { PracticeScreen } from './screens/PracticeScreen';
 import { PassportScreen } from './screens/PassportScreen';
+import { GuideScreen } from './screens/GuideScreen';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import { AdOverlay } from './ads/AdOverlay';
@@ -35,6 +36,7 @@ const Home: React.FC<{ tab: string }> = ({ tab }) => {
       <main className="max-w-lg mx-auto">
         {tab === 'path' && <PathScreen />}
         {tab === 'practice' && <PracticeScreen />}
+        {tab === 'guide' && <GuideScreen />}
         {tab === 'passport' && <PassportScreen />}
       </main>
       <BottomNav />

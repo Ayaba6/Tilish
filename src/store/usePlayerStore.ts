@@ -17,7 +17,7 @@ export interface Profile {
   createdAt: number;
 }
 
-export type Tab = 'path' | 'practice' | 'passport';
+export type Tab = 'path' | 'practice' | 'guide' | 'passport';
 
 export interface CompletionSummary {
   xp: number;

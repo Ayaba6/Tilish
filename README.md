@@ -12,6 +12,7 @@ Chaque ville propose des leçons courtes (2–3 min), puis un **défi** : un dia
 - **Série de jours 🔥**, **XP ⚡**, **objectif quotidien**, **vies ❤️** (une vie revient toutes les 30 min)
 - **Pièges des francophones ⚠️** : faux amis (*actually* ≠ actuellement) et erreurs typiques (*I am agree*), expliqués en français, dans chaque leçon et en mode dédié
 - **Parle ! 🎤** : dire les phrases à voix haute (reconnaissance vocale du téléphone, correction tolérante), y compris la dernière réplique de chaque défi
+- **Guide de survie 📖** : phrases utiles (urgences, aéroport, restaurant, hôtel…) à écouter hors connexion, débloquées ville après ville
 - **Révision intelligente** : les mots ratés reviennent plus souvent (et rendent une vie)
 - **Test de niveau** à l'inscription pour démarrer au bon endroit
 - **Prononciation** avec l'accent de la ville (britannique, américain, australien, irlandais, canadien, sud-africain)
@@ -56,6 +57,7 @@ Avant publication : remplacer les identifiants AdMob de test (`ADMOB` dans `src/
 - `src/data/journey.ts` : les villes, leçons, mots, phrases et dialogues (ajouter une ville = ajouter un objet)
 - `src/data/traps.ts` : les faux amis et erreurs typiques de chaque ville
 - `src/engine/speechMatch.ts` et `src/native/voice.ts` : l'exercice oral « Parle ! »
+- `src/data/guide.ts` : les phrases du guide de survie
 - `src/engine/exercises.ts` : la fabrication des exercices et la correction
 - `src/store/usePlayerStore.ts` : progression, XP, série, vies (sauvegardés dans le navigateur)
 - `src/config.ts` : nom du jeu, vies, XP, objectifs quotidiens
