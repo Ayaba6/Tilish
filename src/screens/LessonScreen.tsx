@@ -11,6 +11,7 @@ import { setAccent, speak } from '../utils/speech';
 import { sfx } from '../utils/sfx';
 import { pick } from '../engine/random';
 import { CITIES } from '../data/journey';
+import { ads } from '../ads/ads';
 
 const PRAISE = ['Excellent !', 'Parfait !', 'Bien joué !', 'Super !', 'Bravo !'];
 type Phase = 'intro' | 'play' | 'result' | 'nohearts';
@@ -18,7 +19,8 @@ type Phase = 'intro' | 'play' | 'result' | 'nohearts';
 export const LessonScreen: React.FC = () => {
   const session = usePlayerStore((s) => s.session)!;
   const hearts = usePlayerStore((s) => s.hearts);
-  const { loseHeart, recordAnswer, completeSession, applyPlacement, endSession } = usePlayerStore();
+  const { loseHeart, recordAnswer, completeSession, applyPlacement, endSession, restoreHeart, registerLessonForAd } =
+    usePlayerStore();
 
   const [queue, setQueue] = useState<Exercise[]>(session.exercises);
   const [pos, setPos] = useState(0);
@@ -74,11 +76,7 @@ export const LessonScreen: React.FC = () => {
     confetti({ particleCount: 120, spread: 90, origin: { y: 0.35 } });
   }, [isPlacement, applyPlacement, completeSession, scores, mistakes]);
 
-  const next = useCallback(() => {
-    if (usesHearts && usePlayerStore.getState().hearts <= 0) {
-      setPhase('nohearts');
-      return;
-    }
+  const advance = useCallback(() => {
     if (pos + 1 >= queue.length) {
       finish();
       return;
@@ -86,7 +84,30 @@ export const LessonScreen: React.FC = () => {
     setPos(pos + 1);
     setValue(null);
     setStatus('idle');
-  }, [usesHearts, pos, queue.length, finish]);
+  }, [pos, queue.length, finish]);
+
+  const next = useCallback(() => {
+    if (usesHearts && usePlayerStore.getState().hearts <= 0) {
+      setPhase('nohearts');
+      return;
+    }
+    advance();
+  }, [usesHearts, advance]);
+
+  /** Pub récompensée : +1 vie et on reprend la leçon là où on en était. */
+  const watchAdForHeart = async () => {
+    if (await ads.showRewarded('heart')) {
+      restoreHeart();
+      setPhase('play');
+      advance();
+    }
+  };
+
+  /** Fin de leçon : une pub plein écran de temps en temps, jamais pendant la leçon. */
+  const leave = async () => {
+    if (!isPlacement && registerLessonForAd()) await ads.showInterstitial('lesson_end');
+    endSession();
+  };
 
   // Entrée = Vérifier / Continuer
   useEffect(() => {
@@ -131,10 +152,21 @@ export const LessonScreen: React.FC = () => {
           <div className="text-8xl">💔</div>
           <h1 className="text-3xl font-black text-slate-800">Plus de vies !</h1>
           <p className="text-slate-500 font-semibold">
-            Fais une révision pour regagner une vie, ou reviens un peu plus tard : une vie revient toutes les 30 minutes.
+            {ads.available()
+              ? 'Regarde une courte pub pour récupérer une vie et continuer ta leçon.'
+              : 'Fais une révision pour regagner une vie, ou reviens un peu plus tard : une vie revient toutes les 30 minutes.'}
           </p>
         </div>
-        <Button full onClick={endSession}>Retour au voyage</Button>
+        <div className="flex flex-col gap-3">
+          {ads.available() && (
+            <Button full variant="gold" onClick={watchAdForHeart}>
+              ▶️ Regarder une pub · +1 ❤️
+            </Button>
+          )}
+          <Button full variant={ads.available() ? 'secondary' : 'primary'} onClick={endSession}>
+            Retour au voyage
+          </Button>
+        </div>
       </Shell>
     );
   }
@@ -146,7 +178,7 @@ export const LessonScreen: React.FC = () => {
         accuracy={Math.round((correctCount / Math.max(1, correctCount + mistakes)) * 100)}
         seconds={Math.round((Date.now() - startedAt.current) / 1000)}
         isPlacement={isPlacement}
-        onContinue={endSession}
+        onContinue={leave}
       />
     );
   }
@@ -242,6 +274,16 @@ const ResultView: React.FC<{
   isPlacement: boolean;
   onContinue: () => void;
 }> = ({ summary, accuracy, seconds, isPlacement, onContinue }) => {
+  const addBonusXp = usePlayerStore((s) => s.addBonusXp);
+  const [doubled, setDoubled] = useState(false);
+  const canDouble = ads.available() && !isPlacement && summary.xp > 0 && !doubled;
+  const doubleXp = async () => {
+    if (await ads.showRewarded('double_xp')) {
+      addBonusXp(summary.xp);
+      setDoubled(true);
+      sfx.complete();
+    }
+  };
   const city = summary.cityCompleted;
   const placed = summary.placedCity;
   const nextCity = city ? CITIES[CITIES.indexOf(city) + 1] : undefined;
@@ -289,7 +331,7 @@ const ResultView: React.FC<{
 
         {!isPlacement && (
           <div className="flex gap-3 w-full">
-            <StatCard label="XP gagnés" value={`+${summary.xp}`} color="#f59e0b" />
+            <StatCard label="XP gagnés" value={`+${doubled ? summary.xp * 2 : summary.xp}`} color="#f59e0b" />
             <StatCard label="Précision" value={`${accuracy}%`} color="#10b981" />
             <StatCard label="Temps" value={time} color="#0ea5e9" />
           </div>
@@ -315,9 +357,17 @@ const ResultView: React.FC<{
           </div>
         )}
       </div>
-      <Button full onClick={onContinue}>
-        Continuer
-      </Button>
+      <div className="flex flex-col gap-3">
+        {canDouble && (
+          <Button full variant="gold" onClick={doubleXp}>
+            🎁 Doubler mes XP · ▶️ pub
+          </Button>
+        )}
+        {doubled && <div className="text-center font-black text-amber-500">⚡ XP doublés !</div>}
+        <Button full onClick={onContinue}>
+          Continuer
+        </Button>
+      </div>
     </Shell>
   );
 };

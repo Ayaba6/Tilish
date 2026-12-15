@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { City, Session, Word, WordStats } from '../types';
 import { CITIES, PATH, ALL_WORDS } from '../data/journey';
-import { MAX_HEARTS, HEART_REFILL_MS, XP } from '../config';
+import { ADS, MAX_HEARTS, HEART_REFILL_MS, XP } from '../config';
 import { dayKey, daysAgoKey } from '../engine/dates';
 import { buildBoss, buildLesson, buildPlacement, buildReview } from '../engine/exercises';
 import { isWeakWord, selectForReview } from '../engine/srs';
@@ -38,6 +38,7 @@ interface PlayerState {
   hearts: number;
   heartsUpdatedAt: number;
   wordStats: Record<string, WordStats>;
+  lessonsSinceAd: number;
 
   // État d'interface (non sauvegardé)
   tab: Tab;
@@ -56,6 +57,12 @@ interface PlayerState {
   completeSession: (mistakes: number) => CompletionSummary;
   applyPlacement: (scores: Record<string, { correct: number; total: number }>) => CompletionSummary;
   resetAll: () => void;
+  /** Récompense d'une pub : +1 vie */
+  restoreHeart: () => void;
+  /** Récompense d'une pub : XP bonus (sans toucher à la série) */
+  addBonusXp: (xp: number) => void;
+  /** Compte les leçons terminées ; renvoie true quand une pub plein écran est due. */
+  registerLessonForAd: () => boolean;
 }
 
 // ───────────── Sélecteurs ─────────────
@@ -88,6 +95,7 @@ const INITIAL = {
   hearts: MAX_HEARTS,
   heartsUpdatedAt: Date.now(),
   wordStats: {},
+  lessonsSinceAd: 0,
 };
 
 export const usePlayerStore = create<PlayerState>()(
@@ -228,6 +236,21 @@ export const usePlayerStore = create<PlayerState>()(
           return { ...reward(0), placedCity: placed };
         },
 
+        restoreHeart: () => set({ hearts: Math.min(MAX_HEARTS, get().hearts + 1) }),
+
+        addBonusXp: (xp) => {
+          const today = dayKey();
+          const { xpTotal, xpByDay } = get();
+          set({ xpTotal: xpTotal + xp, xpByDay: { ...xpByDay, [today]: (xpByDay[today] ?? 0) + xp } });
+        },
+
+        registerLessonForAd: () => {
+          const count = get().lessonsSinceAd + 1;
+          const due = count >= ADS.interstitialEvery;
+          set({ lessonsSinceAd: due ? 0 : count });
+          return due;
+        },
+
         resetAll: () => set({ ...INITIAL, heartsUpdatedAt: Date.now(), tab: 'path', session: null }),
       };
     },
@@ -243,6 +266,7 @@ export const usePlayerStore = create<PlayerState>()(
         hearts: s.hearts,
         heartsUpdatedAt: s.heartsUpdatedAt,
         wordStats: s.wordStats,
+        lessonsSinceAd: s.lessonsSinceAd,
       }),
     },
   ),

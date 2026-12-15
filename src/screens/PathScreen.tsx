@@ -7,12 +7,13 @@ import { usePlayerStore, currentNodeIndex, nextHeartInMs } from '../store/usePla
 import { Button } from '../components/ui';
 import { formatDuration } from '../engine/dates';
 import { XP } from '../config';
+import { ads } from '../ads/ads';
 
 // Décalage horizontal des nœuds pour dessiner un chemin qui serpente
 const OFFSETS = [0, 56, 84, 56, 0, -56, -84, -56];
 
 export const PathScreen: React.FC = () => {
-  const { completed, hearts, startNode, startReview, setTab } = usePlayerStore();
+  const { completed, hearts, startNode, startReview, setTab, restoreHeart } = usePlayerStore();
   const current = currentNodeIndex(completed);
   const [selected, setSelected] = useState<PathNode | null>(null);
   const currentRef = useRef<HTMLDivElement>(null);
@@ -145,9 +146,22 @@ export const PathScreen: React.FC = () => {
                 <p className="font-bold mb-3">
                   💔 Plus de vies. Prochaine vie dans {formatDuration(nextHeartInMs(usePlayerStore.getState()))}.
                 </p>
-                <Button full variant="secondary" onClick={() => (startReview() ? null : setTab('practice'))}>
-                  Réviser pour gagner une vie
-                </Button>
+                <div className="flex flex-col gap-2">
+                  {ads.available() && (
+                    <Button
+                      full
+                      variant="gold"
+                      onClick={async () => {
+                        if (await ads.showRewarded('heart')) restoreHeart();
+                      }}
+                    >
+                      ▶️ Regarder une pub · +1 ❤️
+                    </Button>
+                  )}
+                  <Button full variant="secondary" onClick={() => (startReview() ? null : setTab('practice'))}>
+                    Réviser pour gagner une vie
+                  </Button>
+                </div>
               </>
             ) : (
               <Button full variant="secondary" onClick={() => startNode(selected.id)}>

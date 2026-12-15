@@ -19,3 +19,8 @@ export const DAILY_GOALS = [
 ];
 
 export const AVATARS = ['👦', '👧', '👨', '👩', '🧔', '👱', '👴', '👵', '🧕', '🧑'];
+
+/** Publicité : une pub plein écran au maximum toutes les N leçons terminées. */
+export const ADS = {
+  interstitialEvery: 3,
+};

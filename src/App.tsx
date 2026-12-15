@@ -7,15 +7,28 @@ import { PracticeScreen } from './screens/PracticeScreen';
 import { PassportScreen } from './screens/PassportScreen';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
+import { AdOverlay } from './ads/AdOverlay';
 
 export const App: React.FC = () => {
   const profile = usePlayerStore((s) => s.profile);
   const session = usePlayerStore((s) => s.session);
   const tab = usePlayerStore((s) => s.tab);
 
-  if (session) return <LessonScreen key={session.title + session.exercises[0]?.key} />;
-  if (!profile) return <OnboardingScreen />;
+  return (
+    <>
+      {session ? (
+        <LessonScreen key={session.title + session.exercises[0]?.key} />
+      ) : !profile ? (
+        <OnboardingScreen />
+      ) : (
+        <Home tab={tab} />
+      )}
+      <AdOverlay />
+    </>
+  );
+};
 
+const Home: React.FC<{ tab: string }> = ({ tab }) => {
   return (
     <div className="min-h-dvh bg-white">
       <TopBar />

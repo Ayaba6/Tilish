@@ -3,6 +3,7 @@ import { usePlayerStore, learnedWords, weakWords, nextHeartInMs } from '../store
 import { Button, SpeakerButton } from '../components/ui';
 import { formatDuration } from '../engine/dates';
 import { MAX_HEARTS, XP } from '../config';
+import { ads } from '../ads/ads';
 
 export const PracticeScreen: React.FC = () => {
   const s = usePlayerStore();
@@ -41,6 +42,17 @@ export const PracticeScreen: React.FC = () => {
               : `Prochaine vie dans ${formatDuration(nextHeartInMs(s))} — ou fais une révision.`}
           </div>
         </div>
+        {ads.available() && s.hearts < MAX_HEARTS && (
+          <Button
+            variant="gold"
+            className="!px-3 !py-2 normal-case"
+            onClick={async () => {
+              if (await ads.showRewarded('heart')) s.restoreHeart();
+            }}
+          >
+            ▶️ +1 ❤️
+          </Button>
+        )}
       </div>
 
       {weak.length > 0 && (
