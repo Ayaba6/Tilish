@@ -113,6 +113,14 @@ export type TrapExercise = ExerciseBase & {
   answer: number;
 };
 
+/** Parle ! : dire une phrase à voix haute (éventuellement en réponse à un personnage) */
+export type SpeakExercise = ExerciseBase & {
+  kind: 'speak';
+  text: string;
+  fr: string;
+  npc?: { character: string; emoji: string; line: string };
+};
+
 export type Exercise =
   | ChooseExercise
   | ListenExercise
@@ -121,7 +129,8 @@ export type Exercise =
   | FillExercise
   | OrderExercise
   | DialogueExercise
-  | TrapExercise;
+  | TrapExercise
+  | SpeakExercise;
 
 export type SessionKind = 'lesson' | 'boss' | 'review' | 'placement' | 'traps';
 

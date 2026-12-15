@@ -4,7 +4,7 @@ import confetti from 'canvas-confetti';
 import { X, Heart, CheckCircle2, XCircle } from 'lucide-react';
 import type { AnswerStatus, Exercise } from '../types';
 import { usePlayerStore, type CompletionSummary } from '../store/usePlayerStore';
-import { checkAnswer } from '../engine/exercises';
+import { checkAnswer, SPEAK_SKIP } from '../engine/exercises';
 import { ExerciseView } from '../exercises/ExerciseView';
 import { Button } from '../components/ui';
 import { setAccent, speak } from '../utils/speech';
@@ -46,6 +46,15 @@ export const LessonScreen: React.FC = () => {
 
   const check = useCallback(() => {
     if (!ex || value === null || status !== 'idle') return;
+    // « Je ne peux pas parler maintenant » : on retire aussi les autres exercices oraux de la session
+    if (ex.kind === 'speak' && value === SPEAK_SKIP) {
+      const removed = queue.filter((e, i) => i > pos && e.kind === 'speak').length;
+      setQueue((q) => q.filter((e, i) => i <= pos || e.kind !== 'speak'));
+      setCorrectCount((c) => c + 1 + removed);
+      setStatus('correct');
+      setFeedback({ title: 'Pas de souci !', solution: '' });
+      return;
+    }
     const { correct, solution, tip } = checkAnswer(ex, value);
     setStatus(correct ? 'correct' : 'wrong');
     setFeedback({ title: correct ? pick(PRAISE) : 'Pas tout à fait…', solution, tip });
@@ -67,7 +76,7 @@ export const LessonScreen: React.FC = () => {
       // Les erreurs reviennent à la fin de la leçon
       if (!isPlacement) setQueue((q) => [...q, { ...ex, key: `${ex.key}-r${q.length}` }]);
     }
-  }, [ex, value, status, isPlacement, scores, usesHearts, loseHeart, recordAnswer]);
+  }, [ex, value, status, pos, queue, isPlacement, scores, usesHearts, loseHeart, recordAnswer]);
 
   const finish = useCallback(() => {
     const result = isPlacement ? applyPlacement(scores) : completeSession(mistakes);

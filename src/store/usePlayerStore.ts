@@ -6,6 +6,7 @@ import { ADS, MAX_HEARTS, HEART_REFILL_MS, XP } from '../config';
 import { dayKey, daysAgoKey } from '../engine/dates';
 import { buildBoss, buildLesson, buildPlacement, buildReview, buildTraps, PLACEMENT_PER_CITY } from '../engine/exercises';
 import { TRAPS_BY_CITY, trapStatId } from '../data/traps';
+import { canSpeak } from '../native/voice';
 import type { Trap } from '../types';
 import { getWordWeight, isWeakWord, selectForReview } from '../engine/srs';
 
@@ -153,8 +154,8 @@ export const usePlayerStore = create<PlayerState>()(
           get().syncHearts();
           if (get().hearts <= 0) return false;
           const exercises = node.lesson
-            ? buildLesson(node.lesson, node.city)
-            : buildBoss(node.boss!, profile?.name ?? '');
+            ? buildLesson(node.lesson, node.city, canSpeak())
+            : buildBoss(node.boss!, profile?.name ?? '', canSpeak());
           set({
             session: {
               kind: node.type === 'boss' ? 'boss' : 'lesson',

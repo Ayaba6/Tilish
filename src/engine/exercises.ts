@@ -1,10 +1,14 @@
 import type {
   Boss, City, ChooseExercise, DialogueExercise, Exercise, FillExercise, Lesson, ListenExercise,
-  MatchExercise, OrderExercise, Sentence, SpellExercise, Trap, TrapExercise, Word,
+  MatchExercise, OrderExercise, Sentence, SpeakExercise, SpellExercise, Trap, TrapExercise, Word,
 } from '../types';
 import { cityWords } from '../data/journey';
 import { ALL_TRAPS, TRAPS_BY_CITY, trapStatId } from '../data/traps';
 import { pick, sample, shuffle, uniqueBy } from './random';
+import { bestSpeechMatch, SPEECH_PASS } from './speechMatch';
+
+/** Valeur de l'exercice oral quand le joueur ne peut pas parler maintenant. */
+export const SPEAK_SKIP = '__skip__';
 
 let seq = 0;
 const key = (kind: string) => `${kind}-${seq++}`;
@@ -129,6 +133,15 @@ export function trap(t: Trap): TrapExercise {
   return { key: key('trap'), kind: 'trap', trap: t, options, answer: options.indexOf(correct), wordIds: [trapStatId(t)] };
 }
 
+export const speakEx = (text: string, fr: string, wordIds: string[] = [], npc?: SpeakExercise['npc']): SpeakExercise => ({
+  key: key('speak'),
+  kind: 'speak',
+  text,
+  fr,
+  npc,
+  wordIds,
+});
+
 // ───────────── Sessions ─────────────
 
 const wordsInSentence = (sentence: Sentence, words: Word[]) => {
@@ -137,7 +150,7 @@ const wordsInSentence = (sentence: Sentence, words: Word[]) => {
 };
 
 /** Une leçon : on découvre les mots, puis on les réutilise dans des exercices variés. */
-export function buildLesson(lesson: Lesson, city: City): Exercise[] {
+export function buildLesson(lesson: Lesson, city: City, withSpeak = false): Exercise[] {
   const pool = cityWords(city);
   const words = lesson.words;
   const tokenPool = [
@@ -157,6 +170,9 @@ export function buildLesson(lesson: Lesson, city: City): Exercise[] {
 
   const [s1, s2, s3] = lesson.sentences;
   if (s1) out.push(fill(s1, tokenPool, wordsInSentence(s1, words)));
+  // Parle ! : répéter une phrase de la leçon à voix haute
+  const oral = s3 ?? s1;
+  if (withSpeak && oral) out.push(speakEx(oral.en, oral.fr, wordsInSentence(oral, words)));
   if (s2) out.push(order(s2, tokenPool, wordsInSentence(s2, words)));
   out.push(choose(pick(words), 'fr-en', pool));
   // Un piège de francophone par leçon (chaque leçon de la ville en a un différent)
@@ -169,8 +185,16 @@ export function buildLesson(lesson: Lesson, city: City): Exercise[] {
 }
 
 /** Le défi de fin de ville : un dialogue avec un personnage. */
-export const buildBoss = (boss: Boss, playerName: string): Exercise[] =>
-  boss.turns.map((_, i) => dialogue(boss, i, playerName));
+export function buildBoss(boss: Boss, playerName: string, withSpeak = false): Exercise[] {
+  const out: Exercise[] = boss.turns.map((_, i) => dialogue(boss, i, playerName));
+  if (withSpeak) {
+    // La dernière réplique se dit à voix haute
+    const last = boss.turns[boss.turns.length - 1];
+    const reply = last.replies[0].replace('{name}', playerName || 'Alex');
+    out[out.length - 1] = speakEx(reply, last.npcFr, [], { character: boss.character, emoji: boss.emoji, line: last.npc });
+  }
+  return out;
+}
 
 /** Révision : les mots fragiles reviennent sous d'autres formes. */
 export function buildReview(words: Word[], pool: Word[]): Exercise[] {
@@ -228,6 +252,11 @@ export function checkAnswer(
       return { correct: norm(value ?? '') === norm(ex.answer.join(' ')), solution: ex.sentence.en };
     case 'dialogue':
       return { correct: value === String(ex.answer), solution: ex.replies[ex.answer] };
+    case 'speak': {
+      if (value === SPEAK_SKIP) return { correct: true, solution: '' };
+      const { score, heard } = bestSpeechMatch(ex.text, (value ?? '').split('\n'));
+      return { correct: score >= SPEECH_PASS, solution: ex.text, tip: heard ? `On a entendu : « ${heard} »` : undefined };
+    }
     case 'trap':
       return { correct: value === String(ex.answer), solution: ex.options[ex.answer], tip: ex.trap.tip };
   }

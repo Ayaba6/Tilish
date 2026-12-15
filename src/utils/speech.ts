@@ -8,6 +8,8 @@ export function setAccent(lang: string): void {
   defaultAccent = lang;
 }
 
+export const getAccent = (): string => defaultAccent;
+
 /**
  * Prononce un texte en anglais.
  * - Dans l'appli : voix native du téléphone (fiable sur Android, contrairement à la WebView)
