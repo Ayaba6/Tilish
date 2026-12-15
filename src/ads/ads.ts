@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { isNative } from '../native/platform';
+import { showInterstitialAdMob, showRewardedAdMob } from './admob';
 
 /**
  * Service de publicité de Tilish.
@@ -6,7 +8,7 @@ import { create } from 'zustand';
  * Aujourd'hui :
  *  - en développement, ou avec ?ads=demo dans l'URL → pubs SIMULÉES (pour tester les écrans)
  *  - sur le site en production → pas de pub, les boutons sont masqués
- * Plus tard (appli Capacitor) : on branchera Google AdMob ici, sans toucher aux écrans.
+ *  - dans l'appli Android/iOS → Google AdMob (voir admob.ts et ADMOB dans config.ts)
  */
 
 export type AdKind = 'rewarded' | 'interstitial';
@@ -24,8 +26,9 @@ export const useAdStore = create<{ request: AdRequest | null }>(() => ({ request
 
 const DEMO_KEY = 'tilish-ads-demo';
 
-function detectProvider(): 'simulated' | 'none' {
+function detectProvider(): 'admob' | 'simulated' | 'none' {
   if (typeof window === 'undefined') return 'none';
+  if (isNative) return 'admob';
   const param = new URLSearchParams(window.location.search).get('ads');
   if (param === 'demo') sessionStorage.setItem(DEMO_KEY, '1');
   if (param === 'off') sessionStorage.removeItem(DEMO_KEY);
@@ -44,9 +47,14 @@ export const ads = {
   available: () => provider !== 'none',
   /** Vidéo récompensée : renvoie true si le joueur l'a regardée jusqu'au bout. */
   showRewarded: (placement: AdPlacement): Promise<boolean> =>
-    provider === 'none' ? Promise.resolve(false) : request('rewarded', placement),
+    provider === 'admob'
+      ? showRewardedAdMob(placement)
+      : provider === 'none'
+        ? Promise.resolve(false)
+        : request('rewarded', placement),
   /** Pub plein écran entre deux leçons. */
   showInterstitial: async (placement: AdPlacement): Promise<void> => {
-    if (provider !== 'none') await request('interstitial', placement);
+    if (provider === 'admob') await showInterstitialAdMob(placement);
+    else if (provider === 'simulated') await request('interstitial', placement);
   },
 };

@@ -24,3 +24,19 @@ export const AVATARS = ['👦', '👧', '👨', '👩', '🧔', '👱', '👴', 
 export const ADS = {
   interstitialEvery: 3,
 };
+
+/**
+ * Google AdMob (appli Android).
+ * ⚠️ Ce sont les identifiants de TEST publics de Google : ils affichent des pubs de démonstration.
+ * Avant la publication, remplace-les par tes propres identifiants AdMob et passe `testing` à false
+ * (l'identifiant d'application se met aussi dans android/app/src/main/AndroidManifest.xml).
+ */
+export const ADMOB = {
+  testing: true,
+  appIdAndroid: 'ca-app-pub-3940256099942544~3347511713',
+  units: {
+    heart: 'ca-app-pub-3940256099942544/5224354917', // vidéo récompensée
+    double_xp: 'ca-app-pub-3940256099942544/5224354917', // vidéo récompensée
+    lesson_end: 'ca-app-pub-3940256099942544/1033173712', // plein écran
+  },
+};

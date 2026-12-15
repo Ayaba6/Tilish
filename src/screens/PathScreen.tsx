@@ -23,7 +23,7 @@ export const PathScreen: React.FC = () => {
   }, []);
 
   return (
-    <div className="pb-32" onClick={() => setSelected(null)}>
+    <div className="pb-[calc(8rem+var(--sab))]" onClick={() => setSelected(null)}>
       {CITIES.map((city, ci) => {
         const nodes = PATH.filter((n) => n.city.id === city.id);
         const reached = nodes[0].index <= current;
@@ -31,7 +31,7 @@ export const PathScreen: React.FC = () => {
           <section key={city.id} className="mb-4">
             {/* Bannière de la ville */}
             <div
-              className="sticky top-14 z-10 mx-4 mt-4 rounded-2xl p-4 text-white border-b-4 shadow-sm"
+              className="sticky top-[calc(3.5rem+var(--sat))] z-10 mx-4 mt-4 rounded-2xl p-4 text-white border-b-4 shadow-sm"
               style={{
                 background: reached ? city.color : '#cbd5e1',
                 borderColor: reached ? city.colorDark : '#94a3b8',
@@ -133,7 +133,7 @@ export const PathScreen: React.FC = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="fixed bottom-24 inset-x-4 z-30 max-w-md mx-auto rounded-3xl p-5 text-white shadow-2xl border-b-4"
+            className="fixed bottom-[calc(6rem+var(--sab))] inset-x-4 z-30 max-w-md mx-auto rounded-3xl p-5 text-white shadow-2xl border-b-4"
             style={{ background: selected.city.color, borderColor: selected.city.colorDark }}
           >
             <div className="text-xs font-black uppercase opacity-80">

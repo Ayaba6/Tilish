@@ -12,6 +12,7 @@ import { sfx } from '../utils/sfx';
 import { pick } from '../engine/random';
 import { CITIES } from '../data/journey';
 import { ads } from '../ads/ads';
+import { askReminderPermission } from '../native/reminders';
 
 const PRAISE = ['Excellent !', 'Parfait !', 'Bien joué !', 'Super !', 'Bravo !'];
 type Phase = 'intro' | 'play' | 'result' | 'nohearts';
@@ -105,6 +106,7 @@ export const LessonScreen: React.FC = () => {
 
   /** Fin de leçon : une pub plein écran de temps en temps, jamais pendant la leçon. */
   const leave = async () => {
+    await askReminderPermission();
     if (!isPlacement && registerLessonForAd()) await ads.showInterstitial('lesson_end');
     endSession();
   };
@@ -230,7 +232,7 @@ export const LessonScreen: React.FC = () => {
         <motion.div
           initial={{ y: 80 }}
           animate={{ y: 0 }}
-          className={`-mx-4 -mb-4 p-4 pb-6 rounded-t-3xl ${status === 'correct' ? 'bg-emerald-100' : 'bg-rose-100'}`}
+          className={`-mx-4 -mb-[calc(1rem+var(--sab))] p-4 pb-[calc(1.5rem+var(--sab))] rounded-t-3xl ${status === 'correct' ? 'bg-emerald-100' : 'bg-rose-100'}`}
         >
           <div className={`flex items-start gap-3 mb-4 ${status === 'correct' ? 'text-emerald-700' : 'text-rose-700'}`}>
             {status === 'correct' ? <CheckCircle2 className="w-8 h-8 shrink-0" /> : <XCircle className="w-8 h-8 shrink-0" />}
@@ -253,7 +255,7 @@ export const LessonScreen: React.FC = () => {
 };
 
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="min-h-dvh bg-white flex flex-col p-4 max-w-lg mx-auto overflow-hidden">{children}</div>
+  <div className="min-h-dvh bg-white flex flex-col px-4 pt-[calc(1rem+var(--sat))] pb-[calc(1rem+var(--sab))] max-w-lg mx-auto overflow-hidden">{children}</div>
 );
 
 const StatCard: React.FC<{ label: string; value: string; color: string }> = ({ label, value, color }) => (

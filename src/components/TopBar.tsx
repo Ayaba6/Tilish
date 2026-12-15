@@ -27,7 +27,7 @@ export const TopBar: React.FC = () => {
   const nextHeart = nextHeartInMs(s);
 
   return (
-    <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-slate-100">
+    <header className="sticky top-0 z-20 pt-[var(--sat)] bg-white/95 backdrop-blur border-b-2 border-slate-100">
       <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between font-black">
         <div className="flex items-center gap-1.5 text-slate-600" title={`Étape actuelle : ${city.name}`}>
           <span className="text-2xl">{city.flag}</span>

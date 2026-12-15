@@ -32,6 +32,23 @@ npm run dev      # développement
 npm run build    # version de production dans dist/
 ```
 
+## Appli Android (Capacitor)
+
+Le dossier `android/` contient le projet Android natif. Dans l'appli, on a en plus :
+- la **voix native** du téléphone (`src/utils/speech.ts`)
+- des **rappels quotidiens à 19 h** pour garder sa série (`src/native/reminders.ts`)
+- **Google AdMob** + formulaire de consentement RGPD (`src/ads/admob.ts`), avec les identifiants de **test** pour l'instant
+- le bouton retour d'Android, l'écran de démarrage et les icônes adaptatives
+
+```bash
+npm run build && npx cap sync android   # copier la dernière version du jeu dans l'appli
+npx cap open android                    # ouvrir dans Android Studio (bouton ▶ pour lancer)
+```
+
+APK de test : `android/app/build/outputs/apk/debug/app-debug.apk` (après « Build > Build APK » dans Android Studio).
+
+Avant publication : remplacer les identifiants AdMob de test (`ADMOB` dans `src/config.ts` **et** `AndroidManifest.xml`), passer `testing` à `false`, et valider `appId` dans `capacitor.config.ts`.
+
 ## Où modifier quoi
 
 - `src/data/journey.ts` : les villes, leçons, mots, phrases et dialogues (ajouter une ville = ajouter un objet)

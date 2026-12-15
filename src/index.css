@@ -10,6 +10,16 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Marges de sécurité : sur téléphone, le jeu s'affiche bord à bord.
+ * --sat / --sab = hauteur de la barre d'état (haut) et de la barre de navigation (bas).
+ * Dans l'appli Android, Capacitor fournit --safe-area-inset-* ; ailleurs on utilise env().
+ */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+
 body {
   @apply bg-white text-slate-800 min-h-screen select-none antialiased;
   font-family: 'Twemoji Country Flags', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;

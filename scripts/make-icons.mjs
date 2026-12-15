@@ -59,15 +59,16 @@ if (!browser) throw new Error('Edge ou Chrome introuvable pour générer les PNG
 const tmp = join(tmpdir(), 'tilish-icons');
 mkdirSync(tmp, { recursive: true });
 
-const render = (svgSrc, size, file, transparent) => {
+const render = (svgSrc, size, file, transparent, dir = icons) => {
   const html = join(tmp, `${file}.html`);
   writeFileSync(html, `<!doctype html><html><body style="margin:0;background:${transparent ? 'transparent' : '#022c22'}">
     <img src="data:image/svg+xml;base64,${Buffer.from(svgSrc).toString('base64')}" width="${size}" height="${size}" style="display:block"></body></html>`);
   execFileSync(browser, [
     '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
     '--default-background-color=00000000', `--window-size=${size},${size}`,
-    `--screenshot=${join(icons, file)}`, pathToFileURL(html).href,
-  ], { stdio: 'ignore' });
+    '--no-first-run', '--disable-extensions', `--user-data-dir=${join(tmp, 'profile')}`,
+    `--screenshot=${join(dir, file)}`, pathToFileURL(html).href,
+  ], { stdio: 'ignore', timeout: 60_000 });
   console.log('✓', file);
 };
 
@@ -75,4 +76,18 @@ render(rounded, 192, 'icon-192.png', true);
 render(rounded, 512, 'icon-512.png', true);
 render(full, 512, 'maskable-512.png', false);
 render(full, 180, 'apple-touch-icon.png', false);
+// Sources pour l'appli Android/iOS (utilisées par « npx capacitor-assets generate »)
+const assets = resolve('assets');
+mkdirSync(assets, { recursive: true });
+const foreground = svg('', 0.62);
+const background = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + defs + '<rect width="512" height="512" fill="url(#bg)"/></svg>';
+const splash = (bg) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732"><rect width="2732" height="2732" fill="${bg}"/>
+    <g transform="translate(1066 1066) scale(1.17)">${rounded.replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">', '').replace('</svg>', '')}</g></svg>`;
+render(full, 1024, 'icon-only.png', false, assets);
+render(foreground, 1024, 'icon-foreground.png', true, assets);
+render(background, 1024, 'icon-background.png', false, assets);
+render(splash('#ffffff'), 2732, 'splash.png', false, assets);
+render(splash('#022c22'), 2732, 'splash-dark.png', false, assets);
+
 rmSync(tmp, { recursive: true, force: true });

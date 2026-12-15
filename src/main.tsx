@@ -1,6 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/nunito/600.css'
+import '@fontsource/nunito/700.css'
+import '@fontsource/nunito/800.css'
+import '@fontsource/nunito/900.css'
 import './index.css'
+import { initNative } from './native/setup'
+import { isNative } from './native/platform'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
@@ -9,8 +15,11 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Rend Tilish installable et jouable hors connexion (seulement en production)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Fonctions natives (appli Android/iOS uniquement)
+initNative()
+
+// Rend Tilish installable et jouable hors connexion (site web, en production)
+if (import.meta.env.PROD && !isNative && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {})
   })

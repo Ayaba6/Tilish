@@ -11,7 +11,7 @@ export const BottomNav: React.FC = () => {
   const { tab, setTab } = usePlayerStore();
   return (
     <nav className="fixed bottom-0 inset-x-0 z-20 bg-white border-t-2 border-slate-100">
-      <div className="max-w-lg mx-auto flex justify-around py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      <div className="max-w-lg mx-auto flex justify-around py-2 pb-[max(0.5rem,var(--sab))]">
         {TABS.map((t) => (
           <button
             key={t.id}

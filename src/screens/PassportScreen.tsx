@@ -22,7 +22,7 @@ export const PassportScreen: React.FC = () => {
   ];
 
   return (
-    <div className="px-4 pt-6 pb-32 flex flex-col gap-6">
+    <div className="px-4 pt-6 pb-[calc(8rem+var(--sab))] flex flex-col gap-6">
       {/* Couverture du passeport */}
       <div className="rounded-3xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white p-5 border-b-4 border-emerald-950 flex items-center gap-4">
         <div className="w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center text-5xl">{s.profile.avatar}</div>

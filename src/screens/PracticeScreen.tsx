@@ -12,7 +12,7 @@ export const PracticeScreen: React.FC = () => {
   const canReview = learned.length >= 3;
 
   return (
-    <div className="px-4 pt-6 pb-32 flex flex-col gap-5">
+    <div className="px-4 pt-6 pb-[calc(8rem+var(--sab))] flex flex-col gap-5">
       <h1 className="text-2xl font-black text-slate-800">Révision</h1>
 
       <div className="rounded-3xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white p-5 border-b-4 border-violet-800">

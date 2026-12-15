@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tilish</string>
+    <string name="title_activity_main">Tilish</string>
+    <string name="package_name">com.tilish.app</string>
+    <string name="custom_url_scheme">com.tilish.app</string>
+</resources>

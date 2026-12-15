@@ -28,7 +28,7 @@ const AdView: React.FC<{ kind: AdKind }> = ({ kind }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-slate-950 text-white flex flex-col">
+    <div className="fixed inset-0 z-[100] bg-slate-950 text-white flex flex-col pt-[var(--sat)] pb-[var(--sab)]">
       <div className="flex items-center justify-between p-4">
         <span className="text-xs font-black uppercase tracking-widest bg-white/10 px-2 py-1 rounded-lg">
           Publicité · simulation

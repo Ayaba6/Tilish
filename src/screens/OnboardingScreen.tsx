@@ -19,7 +19,7 @@ export const OnboardingScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh bg-white flex flex-col p-5 max-w-lg mx-auto">
+    <div className="min-h-dvh bg-white flex flex-col px-5 pt-[calc(1.25rem+var(--sat))] pb-[calc(1.25rem+var(--sab))] max-w-lg mx-auto">
       {step > 0 && (
         <div className="flex items-center gap-3 mb-8">
           <button onClick={() => setStep(step - 1)} className="text-slate-400 cursor-pointer" title="Retour">
