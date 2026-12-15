@@ -1,11 +1,32 @@
 import React from 'react';
-import { useGameStore } from './store/useGameStore';
-import { LevelMap } from './components/LevelMap';
-import { GameScreen } from './components/GameScreen';
+import { usePlayerStore } from './store/usePlayerStore';
+import { OnboardingScreen } from './screens/OnboardingScreen';
+import { LessonScreen } from './screens/LessonScreen';
+import { PathScreen } from './screens/PathScreen';
+import { PracticeScreen } from './screens/PracticeScreen';
+import { PassportScreen } from './screens/PassportScreen';
+import { TopBar } from './components/TopBar';
+import { BottomNav } from './components/BottomNav';
 
 export const App: React.FC = () => {
-  const screen = useGameStore((s) => s.screen);
-  return screen === 'game' ? <GameScreen /> : <LevelMap />;
+  const profile = usePlayerStore((s) => s.profile);
+  const session = usePlayerStore((s) => s.session);
+  const tab = usePlayerStore((s) => s.tab);
+
+  if (session) return <LessonScreen key={session.title + session.exercises[0]?.key} />;
+  if (!profile) return <OnboardingScreen />;
+
+  return (
+    <div className="min-h-dvh bg-white">
+      <TopBar />
+      <main className="max-w-lg mx-auto">
+        {tab === 'path' && <PathScreen />}
+        {tab === 'practice' && <PracticeScreen />}
+        {tab === 'passport' && <PassportScreen />}
+      </main>
+      <BottomNav />
+    </div>
+  );
 };
 
 export default App;

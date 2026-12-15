@@ -1,14 +1,14 @@
 {
   "name": "Tilish — Apprends l'anglais en jouant",
   "short_name": "Tilish",
-  "description": "Apprends l'anglais, une tuile à la fois : associe images, mots anglais et traductions sur 16 niveaux.",
+  "description": "Voyage de ville en ville et apprends l'anglais en jouant, quelques minutes par jour.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#022c22",
-  "theme_color": "#022c22",
+  "background_color": "#ffffff",
+  "theme_color": "#10b981",
   "categories": ["education", "games"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

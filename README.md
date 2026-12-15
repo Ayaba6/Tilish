@@ -1,17 +1,19 @@
-# Tilish 🀄🇬🇧
+# Tilish ✈️🇬🇧
 
-**Apprends l'anglais, une tuile à la fois.**
+**Apprends l'anglais en voyageant autour du monde.**
 
-Tilish est un jeu de tuiles pour apprendre le vocabulaire anglais (pour les francophones).
-On associe une image, un mot anglais et sa traduction, sur 16 niveaux qui retirent l'aide petit à petit :
+Tu incarnes un voyageur qui apprend l'anglais au fil de son parcours : Londres 🇬🇧, New York 🇺🇸, Sydney 🇦🇺…
+Chaque ville propose des leçons courtes (2–3 min), puis un **défi** : un dialogue avec un personnage pour obtenir le tampon de la ville sur ton passeport.
 
-| Étape | Niveaux | On associe |
-|---|---|---|
-| Débutant | 1–6 | image + anglais + français |
-| Intermédiaire | 7–11 | image + anglais |
-| Avancé | 12–16 | anglais + français |
+## Mécaniques de jeu
 
-Étoiles, progression sauvegardée, prononciation des mots, mode Révision des mots ratés, et installable sur téléphone (PWA, jouable hors connexion).
+- **Parcours** ville par ville, niveaux CECRL (A1 → A2 → …)
+- **6 mini-jeux** : choix de traduction, écoute, paires, lettres mélangées, phrase à trous, phrase à reconstruire, + dialogues
+- **Série de jours 🔥**, **XP ⚡**, **objectif quotidien**, **vies ❤️** (une vie revient toutes les 30 min)
+- **Révision intelligente** : les mots ratés reviennent plus souvent (et rendent une vie)
+- **Test de niveau** à l'inscription pour démarrer au bon endroit
+- **Prononciation** avec l'accent de la ville (britannique, américain, australien)
+- Installable sur téléphone (PWA) et jouable hors connexion
 
 ## Lancer le projet
 
@@ -23,7 +25,8 @@ npm run build    # version de production dans dist/
 
 ## Où modifier quoi
 
-- `src/data/words.ts` : la banque de mots (anglais, français, emoji)
-- `src/data/levels.ts` : les niveaux et les étapes
-- `src/store/useGameStore.ts` : les règles du jeu et la sauvegarde
+- `src/data/journey.ts` : les villes, leçons, mots, phrases et dialogues (ajouter une ville = ajouter un objet)
+- `src/engine/exercises.ts` : la fabrication des exercices et la correction
+- `src/store/usePlayerStore.ts` : progression, XP, série, vies (sauvegardés dans le navigateur)
+- `src/config.ts` : nom du jeu, vies, XP, objectifs quotidiens
 - `scripts/make-icons.mjs` : régénère les icônes (`node scripts/make-icons.mjs`)

@@ -15,3 +15,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {})
   })
 }
+
+// Outil de test en développement uniquement
+if (import.meta.env.DEV) {
+  import('./store/usePlayerStore').then(({ usePlayerStore }) => {
+    (window as unknown as { __tilish: typeof usePlayerStore }).__tilish = usePlayerStore
+  })
+}

@@ -1,7 +1,21 @@
+/* Drapeaux : Windows ne dessine pas les emojis drapeaux, cette police (limitée aux drapeaux) le fait */
+@font-face {
+  font-family: 'Twemoji Country Flags';
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E007F;
+  src: url('https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1/dist/TwemojiCountryFlags.woff2') format('woff2');
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  @apply bg-emerald-950 text-white min-h-screen select-none;
+  @apply bg-white text-slate-800 min-h-screen select-none antialiased;
+  font-family: 'Twemoji Country Flags', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input {
+  @apply select-text;
 }
