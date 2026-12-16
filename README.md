@@ -40,7 +40,7 @@ npm run build    # version de production dans dist/
 Le dossier `android/` contient le projet Android natif. Dans l'appli, on a en plus :
 - la **voix native** du téléphone (`src/utils/speech.ts`)
 - des **rappels quotidiens à 19 h** pour garder sa série (`src/native/reminders.ts`)
-- **Google AdMob** + formulaire de consentement RGPD (`src/ads/admob.ts`), avec les identifiants de **test** pour l'instant
+- **Google AdMob** + formulaire de consentement RGPD (`src/ads/admob.ts`), en **mode test** pour l'instant (pubs de démonstration, même avec les vrais identifiants Tilish)
 - le bouton retour d'Android, l'écran de démarrage et les icônes adaptatives
 
 ```bash
@@ -50,7 +50,7 @@ npx cap open android                    # ouvrir dans Android Studio (bouton ▶
 
 APK de test : `android/app/build/outputs/apk/debug/app-debug.apk` (après « Build > Build APK » dans Android Studio).
 
-Avant publication : remplacer les identifiants AdMob de test (`ADMOB` dans `src/config.ts` **et** `AndroidManifest.xml`), passer `testing` à `false`, et valider `appId` dans `capacitor.config.ts`.
+Avant publication : passer `ADMOB.testing` à `false` dans `src/config.ts` (les identifiants Tilish sont déjà en place, aussi dans `AndroidManifest.xml`), et valider `appId` dans `capacitor.config.ts`. Le fichier `public/app-ads.txt` prouve à AdMob que l'appli est à toi.
 
 ## Où modifier quoi
 

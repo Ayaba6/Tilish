@@ -3,6 +3,7 @@ import {
   AdmobConsentStatus,
   InterstitialAdPluginEvents,
   RewardAdPluginEvents,
+  RewardInterstitialAdPluginEvents,
 } from '@capacitor-community/admob';
 import type { PluginListenerHandle } from '@capacitor/core';
 import { ADMOB } from '../config';
@@ -45,11 +46,22 @@ export async function showRewardedAdMob(placement: AdPlacement): Promise<boolean
   const handles: PluginListenerHandle[] = [];
   let rewarded = false;
   try {
-    handles.push(await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => (rewarded = true)));
-    const dismissed = waitFor(RewardAdPluginEvents.Dismissed, handles);
-    await AdMob.prepareRewardVideoAd({ adId: ADMOB.units[placement], isTesting: ADMOB.testing });
-    await AdMob.showRewardVideoAd();
-    await dismissed;
+    const unit = ADMOB.units[placement];
+    const options = { adId: unit.id, isTesting: ADMOB.testing };
+    if (unit.format === 'rewarded_interstitial') {
+      // Interstitiel avec récompense (proposé en fin de leçon, toujours au choix du joueur)
+      handles.push(await AdMob.addListener(RewardInterstitialAdPluginEvents.Rewarded, () => (rewarded = true)));
+      const dismissed = waitFor(RewardInterstitialAdPluginEvents.Dismissed, handles);
+      await AdMob.prepareRewardInterstitialAd(options);
+      await AdMob.showRewardInterstitialAd();
+      await dismissed;
+    } else {
+      handles.push(await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => (rewarded = true)));
+      const dismissed = waitFor(RewardAdPluginEvents.Dismissed, handles);
+      await AdMob.prepareRewardVideoAd(options);
+      await AdMob.showRewardVideoAd();
+      await dismissed;
+    }
   } catch {
     if (!rewarded) noAd();
   } finally {
@@ -63,7 +75,7 @@ export async function showInterstitialAdMob(placement: AdPlacement): Promise<voi
   const handles: PluginListenerHandle[] = [];
   try {
     const dismissed = waitFor(InterstitialAdPluginEvents.Dismissed, handles);
-    await AdMob.prepareInterstitial({ adId: ADMOB.units[placement], isTesting: ADMOB.testing });
+    await AdMob.prepareInterstitial({ adId: ADMOB.units[placement].id, isTesting: ADMOB.testing });
     await AdMob.showInterstitial();
     await dismissed;
   } catch {

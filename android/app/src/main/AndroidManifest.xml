@@ -28,10 +28,10 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
-        <!-- Google AdMob : identifiant d'application (ici l'identifiant de TEST de Google, à remplacer avant publication) -->
+        <!-- Google AdMob : identifiant de l'appli Tilish (le même que ADMOB.appIdAndroid dans src/config.ts) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"
+            android:value="ca-app-pub-5173172395991408~2004059105"
         />
     </application>
 

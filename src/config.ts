@@ -30,16 +30,17 @@ export const ADS = {
 
 /**
  * Google AdMob (appli Android).
- * ⚠️ Ce sont les identifiants de TEST publics de Google : ils affichent des pubs de démonstration.
- * Avant la publication, remplace-les par tes propres identifiants AdMob et passe `testing` à false
- * (l'identifiant d'application se met aussi dans android/app/src/main/AndroidManifest.xml).
+ * - appIdAndroid : identifiant de l'appli Tilish dans AdMob (aussi dans android/app/src/main/AndroidManifest.xml)
+ * - units : les blocs d'annonces Tilish, avec leur format AdMob
+ * - testing : true = pubs de démonstration de Google (le module remplace les identifiants par ceux de test).
+ *   Passer à false uniquement pour la version publiée sur le Play Store.
  */
 export const ADMOB = {
   testing: true,
-  appIdAndroid: 'ca-app-pub-3940256099942544~3347511713',
+  appIdAndroid: 'ca-app-pub-5173172395991408~2004059105',
   units: {
-    heart: 'ca-app-pub-3940256099942544/5224354917', // vidéo récompensée
-    double_xp: 'ca-app-pub-3940256099942544/5224354917', // vidéo récompensée
-    lesson_end: 'ca-app-pub-3940256099942544/1033173712', // plein écran
+    heart: { id: 'ca-app-pub-5173172395991408/9797779484', format: 'rewarded' }, // +1 vie
+    double_xp: { id: 'ca-app-pub-5173172395991408/4737024498', format: 'rewarded_interstitial' }, // XP doublés en fin de leçon
+    lesson_end: { id: 'ca-app-pub-5173172395991408/3615514516', format: 'interstitial' }, // plein écran
   },
 };
