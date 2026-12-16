@@ -43,7 +43,8 @@ run('npx tsc -b');
 run(mode === 'release' ? 'npx vite build --mode release' : 'npx vite build');
 run('npx cap sync android');
 
-const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
+// chemin complet : certains Windows ne cherchent pas les programmes dans le dossier courant
+const gradlew = JSON.stringify(join(ROOT, 'android', process.platform === 'win32' ? 'gradlew.bat' : 'gradlew'));
 run(`${gradlew} ${mode === 'release' ? 'bundleRelease' : 'assembleDebug'} --no-daemon`, join(ROOT, 'android'));
 
 const out =
