@@ -6,13 +6,52 @@
  *
  * Pour « release », il faut :
  *   - android/keystore.properties (chemin de la clé et alias)
- *   - les mots de passe dans TILISH_STORE_PASSWORD (et TILISH_KEY_PASSWORD s'il est différent)
+ *   - le mot de passe de la clé : demandé au lancement (ou dans la variable TILISH_STORE_PASSWORD)
  */
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
+
+/** Demande un mot de passe sans l'afficher (des étoiles à la place). */
+function askHidden(question) {
+  return new Promise((resolvePwd) => {
+    const stdin = process.stdin;
+    process.stdout.write(question);
+    let value = '';
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding('utf8');
+    const onData = (chunk) => {
+      // un collage arrive en un seul bloc : on traite les caractères un par un
+      for (const ch of chunk) {
+        if (ch === '\r' || ch === '\n') {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.off('data', onData);
+          process.stdout.write('\n');
+          resolvePwd(value);
+          return;
+        }
+        if (ch === '\u0003') {
+          process.stdout.write('\n');
+          process.exit(1);
+        }
+        if (ch === '\b' || ch === '\u007f') {
+          if (value) {
+            value = value.slice(0, -1);
+            process.stdout.write('\b \b');
+          }
+          continue;
+        }
+        value += ch;
+        process.stdout.write('*');
+      }
+    };
+    stdin.on('data', onData);
+  });
+}
 const mode = process.argv[2];
 if (mode !== 'test' && mode !== 'release') {
   console.error('Usage : node scripts/android-build.mjs test|release');
@@ -28,8 +67,9 @@ if (mode === 'release') {
     console.error('✗ android/keystore.properties introuvable : crée d’abord la clé de publication.');
     process.exit(1);
   }
+  if (!env.TILISH_STORE_PASSWORD) env.TILISH_STORE_PASSWORD = await askHidden('Mot de passe de la clé : ');
   if (!env.TILISH_STORE_PASSWORD) {
-    console.error('✗ Mot de passe manquant : définis TILISH_STORE_PASSWORD dans ce terminal (voir README).');
+    console.error('✗ Mot de passe vide.');
     process.exit(1);
   }
 }
