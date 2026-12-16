@@ -25,3 +25,6 @@ dist-ssr
 
 # Claude Code (réglages locaux)
 .claude/settings.local.json
+
+# Captures intermédiaires des visuels du store
+store/raw/
