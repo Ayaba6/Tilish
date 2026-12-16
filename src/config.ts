@@ -1,6 +1,9 @@
 export const APP_NAME = 'Tilish';
 export const APP_TAGLINE = 'Apprends l’anglais en voyageant autour du monde';
 
+/** Politique de confidentialité (adresse absolue : dans l'appli Android, elle s'ouvre dans le navigateur). */
+export const PRIVACY_URL = 'https://tilish.vercel.app/privacy.html';
+
 export const MAX_HEARTS = 5;
 export const HEART_REFILL_MS = 30 * 60 * 1000; // une vie toutes les 30 minutes
 

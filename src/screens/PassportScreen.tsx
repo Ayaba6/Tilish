@@ -4,6 +4,7 @@ import { CITIES } from '../data/journey';
 import { DAILY_GOALS } from '../config';
 import { lastSevenDays } from '../engine/dates';
 import { InstallButton } from '../components/InstallButton';
+import { PRIVACY_URL } from '../config';
 
 export const PassportScreen: React.FC = () => {
   const s = usePlayerStore();
@@ -119,6 +120,15 @@ export const PassportScreen: React.FC = () => {
       >
         Recommencer le voyage à zéro
       </button>
+
+      <a
+        href={PRIVACY_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-xs text-slate-400 underline text-center"
+      >
+        Politique de confidentialité
+      </a>
     </div>
   );
 };
