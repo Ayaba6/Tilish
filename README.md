@@ -48,7 +48,14 @@ npm run build && npx cap sync android   # copier la dernière version du jeu dan
 npx cap open android                    # ouvrir dans Android Studio (bouton ▶ pour lancer)
 ```
 
-APK de test : `android/app/build/outputs/apk/debug/app-debug.apk` (après « Build > Build APK » dans Android Studio).
+Compiler :
+
+```bash
+npm run android:test      # APK de test (pubs de démonstration) → android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:release   # AAB signé pour le Play Store (vraies pubs) → android/app/build/outputs/bundle/release/app-release.aab
+```
+
+La version Play Store est signée avec la clé `C:\Users\USER\tilish-keys\tilish-upload.jks` (chemin dans `android/keystore.properties`, jamais commité). Le mot de passe se donne dans la variable `TILISH_STORE_PASSWORD` du terminal. À chaque mise à jour, augmenter `versionCode` dans `android/app/build.gradle`.
 
 Avant publication : passer `ADMOB.testing` à `false` dans `src/config.ts` (les identifiants Tilish sont déjà en place, aussi dans `AndroidManifest.xml`), et valider `appId` dans `capacitor.config.ts`. Le fichier `public/app-ads.txt` prouve à AdMob que l'appli est à toi.
 

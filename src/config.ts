@@ -32,11 +32,11 @@ export const ADS = {
  * Google AdMob (appli Android).
  * - appIdAndroid : identifiant de l'appli Tilish dans AdMob (aussi dans android/app/src/main/AndroidManifest.xml)
  * - units : les blocs d'annonces Tilish, avec leur format AdMob
- * - testing : true = pubs de démonstration de Google (le module remplace les identifiants par ceux de test).
- *   Passer à false uniquement pour la version publiée sur le Play Store.
+ * - testing : pubs de démonstration de Google, sauf pour la version Play Store
+ *   (compilée avec « node scripts/android-build.mjs release », qui active VITE_ADMOB_LIVE dans .env.release).
  */
 export const ADMOB = {
-  testing: true,
+  testing: import.meta.env.VITE_ADMOB_LIVE !== 'true',
   appIdAndroid: 'ca-app-pub-5173172395991408~2004059105',
   units: {
     heart: { id: 'ca-app-pub-5173172395991408/9797779484', format: 'rewarded' }, // +1 vie
