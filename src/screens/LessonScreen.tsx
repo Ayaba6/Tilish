@@ -13,6 +13,7 @@ import { pick } from '../engine/random';
 import { CITIES } from '../data/journey';
 import { ads } from '../ads/ads';
 import { askReminderPermission } from '../native/reminders';
+import { useUiStore } from '../store/useUiStore';
 
 const PRAISE = ['Excellent !', 'Parfait !', 'Bien joué !', 'Super !', 'Bravo !'];
 type Phase = 'intro' | 'play' | 'result' | 'nohearts';
@@ -117,6 +118,9 @@ export const LessonScreen: React.FC = () => {
   const leave = async () => {
     await askReminderPermission();
     if (!isPlacement && registerLessonForAd()) await ads.showInterstitial('lesson_end');
+    const done = summary?.cityCompleted;
+    const next = done ? CITIES[CITIES.indexOf(done) + 1] : undefined;
+    if (done && next) useUiStore.getState().startFlight(done.id, next.id);
     endSession();
   };
 

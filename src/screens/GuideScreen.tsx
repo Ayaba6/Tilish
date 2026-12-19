@@ -4,11 +4,13 @@ import { GUIDE } from '../data/guide';
 import { CITIES, PATH } from '../data/journey';
 import { usePlayerStore, currentNodeIndex } from '../store/usePlayerStore';
 import { speak } from '../utils/speech';
+import { useUiStore } from '../store/useUiStore';
 
 /** Guide de survie : phrases utiles, débloquées en arrivant dans chaque ville, utilisables hors connexion. */
 export const GuideScreen: React.FC = () => {
   const completed = usePlayerStore((s) => s.completed);
   const [open, setOpen] = useState<string | null>('emergency');
+  const openCarnet = useUiStore((s) => s.openCarnet);
 
   const current = PATH[currentNodeIndex(completed)]?.city ?? CITIES[CITIES.length - 1];
   const reached = CITIES.indexOf(current);
@@ -21,6 +23,30 @@ export const GuideScreen: React.FC = () => {
           Les phrases utiles pour ton voyage, à écouter même sans connexion. Une nouvelle ville = de nouvelles phrases !
         </p>
       </div>
+
+      <div>
+        <h2 className="font-black text-slate-800 mb-2">📔 Carnets de voyage</h2>
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
+          {CITIES.map((c, i) => {
+            const lockedCity = i > reached;
+            return (
+              <button
+                key={c.id}
+                disabled={lockedCity}
+                onClick={() => openCarnet(c.id)}
+                className={`shrink-0 w-24 rounded-2xl border-b-4 p-2 text-center ${lockedCity ? 'bg-slate-100 border-slate-200 text-slate-400' : 'text-white cursor-pointer active:scale-95'}`}
+                style={lockedCity ? undefined : { background: c.color, borderColor: c.colorDark }}
+              >
+                <div className={`text-3xl ${lockedCity ? 'grayscale opacity-40' : ''}`}>{lockedCity ? '🔒' : c.flag}</div>
+                <div className="text-xs font-black truncate">{c.name}</div>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-xs font-semibold text-slate-400 mt-1">Histoire, sites à visiter, infos pratiques… Un nouveau carnet à chaque ville.</p>
+      </div>
+
+      <h2 className="font-black text-slate-800 -mb-2">🗣️ Phrases utiles</h2>
 
       {GUIDE.map((section) => {
         const city = CITIES.find((c) => c.id === section.cityId);

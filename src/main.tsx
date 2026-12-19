@@ -27,7 +27,9 @@ if (import.meta.env.PROD && !isNative && 'serviceWorker' in navigator) {
 
 // Outil de test en développement uniquement
 if (import.meta.env.DEV) {
-  import('./store/usePlayerStore').then(({ usePlayerStore }) => {
-    (window as unknown as { __tilish: typeof usePlayerStore }).__tilish = usePlayerStore
+  Promise.all([import('./store/usePlayerStore'), import('./store/useUiStore')]).then(([{ usePlayerStore }, { useUiStore }]) => {
+    const w = window as unknown as { __tilish: typeof usePlayerStore; __tilishUi: typeof useUiStore }
+    w.__tilish = usePlayerStore
+    w.__tilishUi = useUiStore
   })
 }

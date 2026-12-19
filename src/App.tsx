@@ -9,11 +9,16 @@ import { GuideScreen } from './screens/GuideScreen';
 import { TopBar } from './components/TopBar';
 import { BottomNav } from './components/BottomNav';
 import { AdOverlay } from './ads/AdOverlay';
+import { CarnetScreen } from './screens/CarnetScreen';
+import { FlightScreen } from './screens/FlightScreen';
+import { useUiStore } from './store/useUiStore';
 
 export const App: React.FC = () => {
   const profile = usePlayerStore((s) => s.profile);
   const session = usePlayerStore((s) => s.session);
   const tab = usePlayerStore((s) => s.tab);
+  const carnet = useUiStore((s) => s.carnet);
+  const flight = useUiStore((s) => s.flight);
 
   return (
     <>
@@ -24,6 +29,8 @@ export const App: React.FC = () => {
       ) : (
         <Home tab={tab} />
       )}
+      {!session && profile && flight && <FlightScreen from={flight.from} to={flight.to} />}
+      {!session && profile && carnet && <CarnetScreen cityId={carnet} />}
       <AdOverlay />
     </>
   );

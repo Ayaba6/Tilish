@@ -4,6 +4,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { isNative, platform } from './platform';
 import { usePlayerStore, currentNodeIndex, currentStreak } from '../store/usePlayerStore';
 import { useAdStore } from '../ads/ads';
+import { useUiStore } from '../store/useUiStore';
 import { initAdMob } from '../ads/admob';
 import { scheduleReminders } from './reminders';
 import { PATH, CITIES } from '../data/journey';
@@ -25,7 +26,12 @@ export function initNative(): void {
   App.addListener('backButton', () => {
     if (useAdStore.getState().request) return;
     const s = usePlayerStore.getState();
-    if (s.session) {
+    const ui = useUiStore.getState();
+    if (ui.carnet) {
+      ui.openCarnet(null);
+    } else if (ui.flight) {
+      ui.endFlight();
+    } else if (s.session) {
       if (confirm('Quitter ? Ta progression dans cette leçon sera perdue.')) s.endSession();
     } else if (s.tab !== 'path') {
       s.setTab('path');

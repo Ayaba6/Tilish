@@ -8,6 +8,8 @@ import { Button } from '../components/ui';
 import { formatDuration } from '../engine/dates';
 import { XP } from '../config';
 import { ads } from '../ads/ads';
+import { useUiStore } from '../store/useUiStore';
+import { PlaneIcon } from './FlightScreen';
 
 // Décalage horizontal des nœuds pour dessiner un chemin qui serpente
 const OFFSETS = [0, 56, 84, 56, 0, -56, -84, -56];
@@ -17,6 +19,7 @@ export const PathScreen: React.FC = () => {
   const current = currentNodeIndex(completed);
   const [selected, setSelected] = useState<PathNode | null>(null);
   const currentRef = useRef<HTMLDivElement>(null);
+  const openCarnet = useUiStore((s) => s.openCarnet);
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center' });
@@ -45,6 +48,17 @@ export const PathScreen: React.FC = () => {
                   </div>
                   <div className="text-xl font-black">{city.name}</div>
                 </div>
+                {reached && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openCarnet(city.id);
+                    }}
+                    className="shrink-0 rounded-xl bg-white/20 border-2 border-white/40 px-2.5 py-1.5 text-xs font-black cursor-pointer active:scale-95"
+                  >
+                    📔 Carnet
+                  </button>
+                )}
               </div>
               <p className="text-sm font-semibold opacity-90 mt-1">{city.intro}</p>
             </div>
@@ -111,10 +125,20 @@ export const PathScreen: React.FC = () => {
             </div>
 
             {ci < CITIES.length - 1 && (
-              <div className="flex items-center justify-center gap-3 text-slate-300 font-black text-sm py-2">
-                <span className="h-0.5 w-12 border-t-2 border-dashed border-slate-300" />
-                ✈️ Vol vers {CITIES[ci + 1].name}
-                <span className="h-0.5 w-12 border-t-2 border-dashed border-slate-300" />
+              <div className="mx-8 py-2">
+                <div className="relative h-8 border-b-2 border-dashed border-slate-300 overflow-hidden">
+                  <motion.div
+                    className="absolute bottom-[-10px]"
+                    initial={{ left: '-12%' }}
+                    animate={{ left: '104%' }}
+                    transition={{ duration: 6, repeat: Infinity, ease: 'linear', delay: ci * 0.7 }}
+                  >
+                    <PlaneIcon className="w-7 h-7 -rotate-6" color={reached ? city.color : '#cbd5e1'} />
+                  </motion.div>
+                </div>
+                <div className="text-center text-slate-400 font-black text-sm pt-1.5">
+                  Vol vers {CITIES[ci + 1].flag} {CITIES[ci + 1].name}
+                </div>
               </div>
             )}
           </section>
